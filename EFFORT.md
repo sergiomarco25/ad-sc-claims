@@ -29,6 +29,7 @@ What it takes to add a field with the template and the engine; a headline number
 | Phase 7a engine: method registry, shuffled-label calibration, power; 2-4-gene sets by the donor score; re-tests, store, rating | 2026-11-19/20 | ~10 min here (engine work in the reference project) | 0 lines of AD code | 0 | calibration 15-91 min per dataset, re-tests 44 min (SEA-AD cross); 5 verdicts moved (results below) |
 | Phase 7b pilot: method multiverse (`cli.py multiverse`), five datasets | 2026-11-20/21 | engine work in the reference project; ~15 min here | 0 lines of AD code | 0 | one array job, 8 cores per dataset: 8 h 52 min on the critical path (SEA-AD; PsychAD 6 h 59 min, Lau 2 h 50 min, Leng 2 h 30 min, Sun 29 min), most of it DESeq2 and the shuffled-label fits; Wilcoxon re-run for Lau and Leng 19 min; no verdict moved (results below) |
 | Engine as a package: `oktopy` 0.1.0 pinned (requirements.txt, `[project] oktopy`), copied `src/claimstore/` and its engine test removed | 2026-11-21 | ~30 min | 0 lines of AD logic (imports and docs only) | config comments, CI installs from requirements.txt | store, rating and atlas rebuilt from the existing results with oktopy 0.1.0 from GitHub: verdicts, certainties, structure identical; store values equal to 4e-16 (newer pandas) |
+| Rating rules 2.1.0 (`oktopy` 0.2.0): the multiverse lowers certainty (`[rating] robustness = true`); store, rating and atlas rebuilt, public atlas refreshed | 2026-11-30 | ~15 min here (engine work in oktopy) | 0 lines of AD code | config/project.toml (pin, switch), requirements.txt | no verdict moves; 5 Inconclusive claims lose one certainty level |
 | **Total** | | **~5 h of hands-on work** for five datasets, of which ~1 h 30 min engine changes AD forced, and ~3 h more for the curated tests; ~3 h 45 min of compute on the critical path of a clean run (harmonise 84, DE 30, re-tests 108 min); 15 min download for the first two datasets | **697 lines of AD code** (five loaders 295, signature scripts 349, genetic test 53; code lines without docstrings or comments) | | engine changes forced by AD: ~1,100 lines with tests, all in the reference project |
 
 ## What the AD field forced back into the template or the engine
@@ -112,6 +113,38 @@ What it takes to add a field with the template and the engine; a headline number
     claim the larger change, p doubled for the two tests), the other sex alongside. With all four datasets pooled,
     C19 came out Contradicted, which exposed that its class-level test measured another quantity than the claim
     (shares within inhibitory neurons): it is now untested. An Inconclusive verdict had hidden the mismatch.
+
+## Results (2026-11-30: rating rules 2.1.0, the multiverse in the rating)
+Decisions (user, 2026-11-30):
+- The rank-based donor score without covariates stays the primary test for gene sets, being the more general test;
+  the covariate-adjusted score stays a sensitivity method.
+- The primary sets the verdict; the multiverse can only lower certainty (`claims/RATING.md` 2.1.0, section 4):
+  - robustness −1 when a method asking the primary's question, calibrated in that dataset, reproduces the claim in
+    none of the datasets where the primary does;
+  - camera is reported, never counted, and gains never raise anything;
+  - risk of bias −1 when more than half of the weight comes from datasets whose contrast correlates with age
+    (|r| ≥ 0.5) and where the adjusted score loses the reproduction.
+- The rule was fixed on AD before any PD multiverse result was read.
+
+What an adjusted primary would have done (verdict diff, 2026-11-21; not adopted). The adjusted score with its own
+effect size in place of the donor score moved 10 verdicts (Supported 62 -> 60) and 11 certainties:
+- Supported -> Inconclusive: gabitto2024-C24, C27, C28 (very low certainty), lau2020-C06 (moderate), sun2023-C20 (low).
+- Inconclusive -> Supported (low): mathys2019-C14, mathys2023-C02, sun2023-C19.
+- lau2020-C18 No effect -> Inconclusive; mathys2019-C18 Inconclusive -> No effect.
+
+With rules 2.1.0 (`oktopy` 0.2.0, `[rating] robustness = true`), against the same store rated by 2.0.0:
+- No verdict moves. Rated without the switch, the ratings are byte-identical to 2.0.0's.
+- Five Inconclusive claims lose one certainty level, each because the adjusted score loses its only reproductions:
+  lau2020-C11 (high -> moderate; Leng), lau2020-C21 (moderate -> low; Leng), sun2023-C04 (moderate -> low; Leng),
+  mathys2019-C08 (low -> very low; Lau and Leng), mathys2019-C13 (low -> very low; SEA-AD).
+- No Supported claim is affected: each one the adjusted score touches still reproduces with adjustment in another
+  dataset.
+- No claim reaches the age-confounding threshold. Correlation of each contrast with age (`results/multiverse/
+  confounding.tsv`): Lau AD -0.51, late AD -0.75, Braak -0.66; Leng AD +0.79, early and late AD +0.80, Braak +0.49;
+  PsychAD 0.28, SEA-AD 0.09 or less (early AD 0.31), Sun 0.14. Lau and Leng carry too little weight for the flag to
+  reach half of any claim's evidence.
+- The public atlas (`docs/index.html`) had last been rebuilt on 2026-11-19; it now shows the phase 7a verdicts
+  (Supported 60 -> 62) and these certainties.
 
 ## Results (2026-11-21: method multiverse pilot, phase 7b)
 Every claim test was re-run with the registry's sensitivity methods in place of its primary (`cli.py multiverse`,
@@ -384,13 +417,12 @@ Why 81 claims stay untested (162 test rows, two datasets each):
   (mathys2019-C15, sun2023-C23, C24) are not testable; sun2023-C27 is tested on Sun's 1,036 microglial TWAS genes.
 - Green 2024's mediation and ordering claims (C07, C09, C12, C13) need Green's own states (Mic.12, Mic.13, Ast.10,
   Oli.7), which no dataset here carries: left untested, not forced onto marker genes.
-- Method multiverse (2026-11-21, open): how sensitivity methods enter the rating. Proposal: the primary keeps setting
-  the verdict, and agreement can only lower certainty. A reproduction lost under the adjusted donor score counts
-  against a claim only when no other dataset reproduces it with adjustment. camera and the edgeR, DESeq2 FDR tails are
-  reported, not used.
-- Donor score covariates (2026-11-21, open): the primary donor score has no covariates while the DE fits adjust for
-  age, sex and PMI. Adjusting the primary would mostly move Lau and Leng rows (age-confounded), and it would need a
-  verdict diff first.
+- Method multiverse (decided by the user 2026-11-30): the primary keeps setting the verdict and the multiverse only
+  lowers certainty (rating rules 2.1.0, `[rating] robustness = true`; results 2026-11-30 above). camera and the edgeR,
+  DESeq2 FDR tails are reported, not used.
+- Donor score covariates (decided by the user 2026-11-30): the primary donor score keeps no covariates; the adjusted
+  score is a sensitivity method. Its losses in the age-confounded Lau and Leng enter through the robustness domain
+  and the age-confounding flag, not the verdict.
 
 ## Datasets
 - psychad: the MSSM CELLxGENE release (4,140,453 nuclei, 1,042 donors), the file the reference project harmonised as

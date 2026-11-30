@@ -11,7 +11,7 @@ server_name = "ad-sc-claims"
 licence = "CC BY 4.0 (data and text); code Apache-2.0"
 env_prefix = "AD_SC_CLAIMS"
 # The oktopy version this project is checked with (requirements.txt pins the same; oktopy warns on a mismatch)
-oktopy = "0.1.0"
+oktopy = "0.2.0"
 
 [server]
 # The MCP server's instructions (a file next to this one) and the ids quoted in its tool descriptions
@@ -28,6 +28,9 @@ stage_available_column = "stage_available"
 staging_field = "staging"
 
 [rating]
+# The method multiverse lowers certainty, never a verdict (claims/RATING.md 2.1.0, section 4; user, 2026-11-30):
+# robustness domain and age-confounding flag, from results/multiverse/agreement.tsv (`oktopy multiverse summary`)
+robustness = true
 # Test templates of each rating family (claims/RATING.md section 2)
 effect_templates = ["composition_clr", "composition_labels", "composition_clr_sex", "sex_pathology_shift", "de_genes",
                     "geneset_shift", "state_genes_shift", "trajectory_genes", "communication_genes"]
