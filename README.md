@@ -6,8 +6,8 @@ A claim store for one field: published conclusions extracted as structured claim
 in every harmonised dataset, rated for certainty (`claims/RATING.md`) and served to people and AI tools. Created from
 the claim-store template of the PD single-cell claim store (https://github.com/sergiomarco25/pd-sc-claims) on
 2026-11-16. The engine is the `oktopy` package (https://github.com/sergiomarco25/oktopy), pinned in
-`requirements.txt` and `[project] oktopy` (0.2.0 since 2026-11-30, rating rules 2.1.0; 0.1.0 from 2026-11-21; before,
-a copy lived in `src/claimstore/`).
+`requirements.txt` and `[project] oktopy` (0.3.0 since 2026-11-30: rating rules 2.1.0 and `oktopy perturb`; 0.1.0 from
+2026-11-21; before, a copy lived in `src/claimstore/`).
 
 - Browse: the atlas at https://sergiomarco25.github.io/ad-sc-claims/ (`docs/index.html`): every claim with its
   rating and its re-tests in five datasets (SEA-AD, PsychAD, Leng 2021, Lau 2020 and the microglia of Sun 2023), the

@@ -30,6 +30,7 @@ What it takes to add a field with the template and the engine; a headline number
 | Phase 7b pilot: method multiverse (`cli.py multiverse`), five datasets | 2026-11-20/21 | engine work in the reference project; ~15 min here | 0 lines of AD code | 0 | one array job, 8 cores per dataset: 8 h 52 min on the critical path (SEA-AD; PsychAD 6 h 59 min, Lau 2 h 50 min, Leng 2 h 30 min, Sun 29 min), most of it DESeq2 and the shuffled-label fits; Wilcoxon re-run for Lau and Leng 19 min; no verdict moved (results below) |
 | Engine as a package: `oktopy` 0.1.0 pinned (requirements.txt, `[project] oktopy`), copied `src/claimstore/` and its engine test removed | 2026-11-21 | ~30 min | 0 lines of AD logic (imports and docs only) | config comments, CI installs from requirements.txt | store, rating and atlas rebuilt from the existing results with oktopy 0.1.0 from GitHub: verdicts, certainties, structure identical; store values equal to 4e-16 (newer pandas) |
 | Rating rules 2.1.0 (`oktopy` 0.2.0): the multiverse lowers certainty (`[rating] robustness = true`); store, rating and atlas rebuilt, public atlas refreshed | 2026-11-30 | ~15 min here (engine work in oktopy) | 0 lines of AD code | config/project.toml (pin, switch), requirements.txt | no verdict moves; 5 Inconclusive claims lose one certainty level |
+| Perturbations (`oktopy` 0.3.0, `oktopy perturb`), five datasets | 2026-11-30 | engine work in oktopy; ~10 min here | 0 lines of AD code | config/project.toml (pin), requirements.txt | one array job, 2 cores per dataset: 2-9 min each; report only, no rating change |
 | **Total** | | **~5 h of hands-on work** for five datasets, of which ~1 h 30 min engine changes AD forced, and ~3 h more for the curated tests; ~3 h 45 min of compute on the critical path of a clean run (harmonise 84, DE 30, re-tests 108 min); 15 min download for the first two datasets | **697 lines of AD code** (five loaders 295, signature scripts 349, genetic test 53; code lines without docstrings or comments) | | engine changes forced by AD: ~1,100 lines with tests, all in the reference project |
 
 ## What the AD field forced back into the template or the engine
@@ -113,6 +114,35 @@ What it takes to add a field with the template and the engine; a headline number
     claim the larger change, p doubled for the two tests), the other sex alongside. With all four datasets pooled,
     C19 came out Contradicted, which exposed that its class-level test measured another quantity than the claim
     (shares within inhibitory neurons): it is now untested. An Inconclusive verdict had hidden the mismatch.
+
+## Results (2026-11-30: perturbations, phase 7c)
+`oktopy perturb` (oktopy 0.3.0; report only, `results/perturbation/`; nothing enters the rating) re-runs each
+donor-score and CLR-composition test row:
+- leaving out one donor at a time, in datasets with at most 150 donors;
+- on random subsets of 25%, 50% and 75% of the donors, 20 draws each.
+
+Single-gene rows would need a DE refit per donor and are not perturbed. 301 rows were perturbed (Lau 86, Leng 85,
+SEA-AD 90, PsychAD 35, Sun 5), and the replay with every donor kept reproduces each stored re-test exactly.
+- **Leave one donor out:** dropping a single donor loses 15 of Leng's 21 reproductions (10 donors), 8 of Lau's 20
+  (21 donors) and 9 of SEA-AD's 40 (84 donors).
+  - 28 claims have such a fragile reproduction: 14 Supported, 13 Inconclusive, 1 Supported (no effect).
+  - For 6 Supported claims, every reproduction checked this way is fragile: green2024-C22, lau2020-C08, C14, C17,
+    mathys2019-C01, sun2023-C09. Each is also tested in PsychAD or Sun, which are too large for leave-one-out and
+    are covered by downsampling instead.
+- **Downsampling:** mean share of draws still reproducing a reproduced row, at 25%, 50% and 75% of the donors.
+
+  | Dataset | Donors kept | Share reproducing |
+  |---|---|---|
+  | PsychAD | 158, 317, 476 | 0.66, 0.84, 0.94 |
+  | Sun (3 rows) | 102, 205, 308 | 0.47, 0.75, 0.88 |
+  | SEA-AD | 21, 42, 63 | 0.23, 0.55, 0.76 |
+  | Lau | 5, 10, 16 | 0, 0.33, 0.61 |
+  | Leng | 2, 5, 8 | 0, 0, 0.48 |
+
+- **Reading:** in Lau and Leng most donor-score reproductions rest on one or two donors, which agrees with their
+  age confounding (2026-11-21). With 63 of its 84 donors SEA-AD keeps about three quarters of its reproductions, and
+  with 42 about half. PsychAD keeps two thirds with a quarter of its donors. These are the inputs to the open part of 7d (power-aware detection). No rating uses them
+  yet.
 
 ## Results (2026-11-30: rating rules 2.1.0, the multiverse in the rating)
 Decisions (user, 2026-11-30):
